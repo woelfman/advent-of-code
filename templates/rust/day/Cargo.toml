@@ -7,7 +7,6 @@ autobenches = false
 
 [dependencies]
 anyhow.workspace = true
-code-timing-macros.workspace = true
 
 [dev-dependencies]
 divan.workspace = true
