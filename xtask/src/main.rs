@@ -64,6 +64,8 @@ enum Cmd {
     },
     /// Check whether the saved session cookie still works
     Check,
+    /// Print a day's puzzle description (both parts once part 1 is solved)
+    Puzzle { year: u32, day: String },
     /// Download a day's input to YEAR/input/NN.txt
     Input {
         year: u32,
@@ -118,6 +120,7 @@ fn run(cli: Cli) -> Result<()> {
             }
         }
         Cmd::Input { year, day, force } => download_input(year, &day, force),
+        Cmd::Puzzle { year, day } => print_puzzle(year, &day),
     }
 }
 
@@ -216,13 +219,69 @@ fn session_is_valid(session: &str) -> Result<bool> {
     Ok(status == 200)
 }
 
-fn download_input(year: u32, day: &str, force: bool) -> Result<()> {
-    let day: u32 = day
+fn parse_day(day: &str) -> Result<u32> {
+    Ok(day
         .trim_start_matches("day-")
         .parse()
         .ok()
         .filter(|d| (1..=25).contains(d))
-        .ok_or("day must be a number from 1 to 25")?;
+        .ok_or("day must be a number from 1 to 25")?)
+}
+
+fn print_puzzle(year: u32, day: &str) -> Result<()> {
+    let day = parse_day(day)?;
+    let url = format!("https://adventofcode.com/{year}/day/{day}");
+    let (status, html) = aoc_get(&url, &load_session()?)?;
+    if status != 200 {
+        return Err(format!("HTTP {status} for {url}").into());
+    }
+    let doc = scraper::Html::parse_document(&html);
+    let article = scraper::Selector::parse("article.day-desc").unwrap();
+    let answers = scraper::Selector::parse("main > p").unwrap();
+    for a in doc.select(&article) {
+        println!("{}\n", html_to_text(a).trim());
+    }
+    for p in doc.select(&answers) {
+        let t: String = p.text().collect();
+        if t.starts_with("Your puzzle answer was") {
+            println!("{}", t.trim());
+        }
+    }
+    Ok(())
+}
+
+/// Plain-text rendering good enough for puzzle descriptions.
+fn html_to_text(el: scraper::ElementRef) -> String {
+    use scraper::Node;
+    let mut out = String::new();
+    for child in el.children() {
+        match child.value() {
+            Node::Text(t) => out.push_str(t),
+            Node::Element(e) => {
+                let Some(c) = scraper::ElementRef::wrap(child) else { continue };
+                match e.name() {
+                    "pre" => {
+                        out.push_str("\n```\n");
+                        out.push_str(&c.text().collect::<String>());
+                        out.push_str("```\n");
+                    }
+                    "h2" => out.push_str(&format!("\n## {}\n", html_to_text(c).trim())),
+                    "p" => out.push_str(&format!("\n{}\n", html_to_text(c).trim())),
+                    "li" => out.push_str(&format!("- {}\n", html_to_text(c).trim())),
+                    "ul" | "ol" => out.push_str(&format!("\n{}", html_to_text(c))),
+                    "code" => out.push_str(&format!("`{}`", c.text().collect::<String>())),
+                    "em" => out.push_str(&format!("*{}*", html_to_text(c))),
+                    _ => out.push_str(&html_to_text(c)),
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+fn download_input(year: u32, day: &str, force: bool) -> Result<()> {
+    let day = parse_day(day)?;
     let dir = repo_root().join(year.to_string()).join("input");
     let path = dir.join(format!("{day:02}.txt"));
     if path.exists() && !force {

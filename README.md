@@ -62,10 +62,10 @@ Inside a `YEAR/LANG` directory (Rust shown; Python has the same minus benchmarks
 | --- | --- |
 | `just create 8` | scaffold `day-08/` from the template and fetch its input |
 | `just work 8` | re-run tests on every save (bacon: `t` tests, `c` clippy, `k` check) |
-| `just test 8 [filter]` | run the day's tests |
-| `just run 8 [part1]` | run both parts (or one) against the real input, release build |
+| `just test 8 [part]` | run the day's tests (all, or part 1 or 2) |
+| `just run 8 [part]` | run both parts (or just 1 or 2) against the real input, release build |
 | `just lint 8` | clippy |
-| `just bench 8 [part1]` | divan benchmark for one day |
+| `just bench 8 [part]` | divan benchmark for one day (all, or part 1 or 2) |
 | `just bench-all` | benchmark everything into `benchmarks.txt` |
 
 ## Adding a language

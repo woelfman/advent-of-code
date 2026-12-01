@@ -6,7 +6,7 @@ autobins = false
 autobenches = false
 
 [dependencies]
-anyhow.workspace = true
+miette.workspace = true
 
 [dev-dependencies]
 divan.workspace = true

@@ -1,7 +1,9 @@
 use day___DAY__::{input, part1::process};
+use miette::Context;
 
-fn main() -> anyhow::Result<()> {
+fn main() -> miette::Result<()> {
     let input = input()?;
-    println!("{}", process(&input)?);
+    let result = process(&input).wrap_err("day __DAY__ part 1")?;
+    println!("{result}");
     Ok(())
 }

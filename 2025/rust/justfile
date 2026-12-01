@@ -25,19 +25,30 @@ create day:
 get-input day *flags:
     just {{root}}/get-input {{year}} {{day}} {{flags}}
 
-# run a day (both parts, or just part1/part2) against its real input, release build
+# shared by run/test/bench: day number -> crate name, optional part "1"/"2" (or "part1"/"part2")
+prelude := '''
+    set -euo pipefail
+    d=day-$(printf '%02d' "$((10#$DAY))")
+    p=${PART#part}
+    case "$p" in ""|1|2) ;; *) echo "part must be 1 or 2, got '$PART'" >&2; exit 1 ;; esac
+'''
+
+# run a day against its real input (release build): `just run 7` or `just run 7 1`
 run day part="":
     #!/usr/bin/env bash
-    set -euo pipefail
-    d=day-$(printf '%02d' "$((10#{{day}}))")
-    for p in {{ if part == "" { "part1 part2" } else { part } }}; do
-        echo "== $d $p"
-        cargo run -q --release -p "$d" --bin "$d-$p"
+    DAY={{day}} PART={{part}}
+    {{prelude}}
+    for p in ${p:-1 2}; do
+        echo "== $d part $p"
+        cargo run -q --release -p "$d" --bin "$d-part$p"
     done
 
-# run a day's tests; optional filter, e.g. `just test 7 part1`
-test day filter="":
-    cargo nextest run -p day-$(printf '%02d' "$((10#{{day}}))") {{filter}}
+# run a day's tests: `just test 7` or `just test 7 2`
+test day part="":
+    #!/usr/bin/env bash
+    DAY={{day}} PART={{part}}
+    {{prelude}}
+    cargo nextest run -p "$d" ${p:+part$p::}
 
 lint day:
     cargo clippy -p day-$(printf '%02d' "$((10#{{day}}))") --all-targets
@@ -46,9 +57,12 @@ lint day:
 work day:
     bacon nextest -- -p day-$(printf '%02d' "$((10#{{day}}))")
 
-# benchmark one day with divan; optional filter: part1 / part2
-bench day filter="":
-    cargo bench -q -p day-$(printf '%02d' "$((10#{{day}}))") -- {{filter}}
+# benchmark a day with divan: `just bench 7` or `just bench 7 1`
+bench day part="":
+    #!/usr/bin/env bash
+    DAY={{day}} PART={{part}}
+    {{prelude}}
+    cargo bench -q -p "$d" -- ${p:+part$p}
 
 # benchmark every day into benchmarks.txt
 bench-all:

@@ -1,4 +1,4 @@
-use anyhow::Result;
+use miette::Result;
 
 pub fn process(input: &str) -> Result<String> {
     let _ = input;
