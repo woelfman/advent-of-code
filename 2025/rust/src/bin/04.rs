@@ -6,7 +6,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 
 const DAY: &str = "04";
-const INPUT_FILE: &str = concatcp!("input/", DAY, ".txt");
+const INPUT_FILE: &str = concatcp!(env!("CARGO_MANIFEST_DIR"), "/../input/", DAY, ".txt");
 
 fn main() -> Result<()> {
     start_day(DAY);
@@ -28,7 +28,7 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn part1<R: BufRead>(reader: R) -> Result<u64> {
+pub fn part1<R: BufRead>(reader: R) -> Result<u64> {
     let mut at_positions = vec![];
 
     // Read the grid from input
@@ -73,7 +73,7 @@ fn part1<R: BufRead>(reader: R) -> Result<u64> {
     Ok(rolls)
 }
 
-fn part2<R: BufRead>(reader: R) -> Result<u64> {
+pub fn part2<R: BufRead>(reader: R) -> Result<u64> {
     let mut at_positions = vec![];
 
     // Read the grid from input

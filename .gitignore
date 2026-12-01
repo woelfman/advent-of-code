@@ -1,4 +1,10 @@
-/target
-.idea
+target/
 Cargo.lock
-input/*.txt
+.idea
+.vscode
+__pycache__/
+.pytest_cache/
+# puzzle inputs are not meant to be redistributed
+*/input/*.txt
+.env
+.envrc

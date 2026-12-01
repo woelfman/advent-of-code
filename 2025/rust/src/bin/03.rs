@@ -6,7 +6,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 
 const DAY: &str = "03";
-const INPUT_FILE: &str = concatcp!("input/", DAY, ".txt");
+const INPUT_FILE: &str = concatcp!(env!("CARGO_MANIFEST_DIR"), "/../input/", DAY, ".txt");
 
 const TEST: &str = "\
 987654321111111

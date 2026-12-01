@@ -1,0 +1,36 @@
+# Python solutions for __YEAR__. Inputs live in ../input (shared by all languages).
+
+year := "__YEAR__"
+root := justfile_directory() / "../.."
+tmpl := root / "templates/python/day"
+fill := '-e "s/__' + 'DAY__/$d/g" -e "s/__' + 'YEAR__/' + year + '/g"'
+dd := "$(printf 'day%02d' \"$((10#$DAY))\")"
+
+default:
+    @just --list
+
+# scaffold dayNN.py and fetch the input
+create day:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    d=$(printf '%02d' "$((10#{{day}}))")
+    if [ -e "day$d.py" ]; then echo "day$d.py already exists"; exit 1; fi
+    sed {{fill}} "{{tmpl}}/day.py" > "day$d.py"
+    echo "created day$d.py"
+    just get-input "$d"
+
+# download ../input/NN.txt (pass --force to overwrite)
+get-input day *flags:
+    just {{root}}/get-input {{year}} {{day}} {{flags}}
+
+# run a day against its real input
+run day:
+    DAY={{day}}; python3 {{dd}}.py
+
+# run a day's tests with pytest; optional -k filter, e.g. `just test 7 part1`
+test day filter="":
+    DAY={{day}}; uvx pytest -q {{dd}}.py {{ if filter != "" { "-k " + filter } else { "" } }}
+
+# re-run tests on every save
+work day filter="":
+    DAY={{day}}; uvx --with pytest pytest-watcher . --now -- -q {{dd}}.py {{ if filter != "" { "-k " + filter } else { "" } }}

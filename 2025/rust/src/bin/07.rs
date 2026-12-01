@@ -7,7 +7,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 
 const DAY: &str = "07";
-const INPUT_FILE: &str = concatcp!("input/", DAY, ".txt");
+const INPUT_FILE: &str = concatcp!(env!("CARGO_MANIFEST_DIR"), "/../input/", DAY, ".txt");
 
 fn main() -> Result<()> {
     start_day(DAY);
@@ -29,7 +29,7 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn part1<R: BufRead>(reader: R) -> Result<u64> {
+pub fn part1<R: BufRead>(reader: R) -> Result<u64> {
     // Get the input
     let mut tachyon_manifold: Vec<Vec<u8>> = vec![];
     for line in reader.lines() {
@@ -85,7 +85,7 @@ fn part1<R: BufRead>(reader: R) -> Result<u64> {
     Ok(total_splits)
 }
 
-fn part2<R: BufRead>(reader: R) -> Result<u64> {
+pub fn part2<R: BufRead>(reader: R) -> Result<u64> {
     // Get the input
     let mut line_iter = reader.lines().enumerate();
     let i = line_iter.next().unwrap().1?.chars().position(|c| c == 'S').unwrap();

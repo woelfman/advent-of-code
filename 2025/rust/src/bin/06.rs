@@ -6,7 +6,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 
 const DAY: &str = "06";
-const INPUT_FILE: &str = concatcp!("input/", DAY, ".txt");
+const INPUT_FILE: &str = concatcp!(env!("CARGO_MANIFEST_DIR"), "/../input/", DAY, ".txt");
 
 fn main() -> Result<()> {
     start_day(DAY);
@@ -28,7 +28,7 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn part1<R: BufRead>(reader: R) -> Result<u64> {
+pub fn part1<R: BufRead>(reader: R) -> Result<u64> {
     let mut problems: Vec<Vec<String>> = vec![];
 
     for line in reader.lines() {
@@ -56,7 +56,7 @@ fn part1<R: BufRead>(reader: R) -> Result<u64> {
     Ok(sum)
 }
 
-fn part2<R: BufRead>(reader: R) -> Result<u64> {
+pub fn part2<R: BufRead>(reader: R) -> Result<u64> {
     // Find the column width by reading the last line and getting the space between the characters
     let rows: Vec<String> = reader.lines().map(|l| l.unwrap()).collect();
     let start_index: Vec<usize> = rows

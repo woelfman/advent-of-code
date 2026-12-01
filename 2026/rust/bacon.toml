@@ -1,0 +1,23 @@
+# bacon (https://dystroy.org/bacon) config for `just work N`, which runs
+# `bacon nextest -- --bin NN`; the trailing args are appended to every job.
+# Keys while it runs: t = tests, c = clippy, k = check, q = quit.
+
+default_job = "nextest"
+
+[jobs.nextest]
+command = ["cargo", "nextest", "run", "--color", "always", "--hide-progress-bar", "--failure-output", "final"]
+need_stdout = true
+analyzer = "nextest"
+
+[jobs.clippy]
+command = ["cargo", "clippy", "--color", "always"]
+need_stdout = false
+
+[jobs.check]
+command = ["cargo", "check", "--color", "always"]
+need_stdout = false
+
+[keybindings]
+t = "job:nextest"
+c = "job:clippy"
+k = "job:check"

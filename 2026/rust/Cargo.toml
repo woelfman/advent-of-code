@@ -1,5 +1,5 @@
 [package]
-name = "adv-code-2025"
+name = "adv-code-2026"
 version = "0.1.0"
 edition = "2024"
 
@@ -16,3 +16,10 @@ const_format = "0.2.35"
 itertools = "0.14.0"
 regex = "1.12.2"
 tracing = { version = "0.1.43", optional = true }
+
+[dev-dependencies]
+divan = "0.1.21"
+
+[[bench]]
+name = "01"
+harness = false
