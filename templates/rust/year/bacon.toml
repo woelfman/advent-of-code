@@ -1,5 +1,5 @@
 # bacon (https://dystroy.org/bacon) config for `just work N`, which runs
-# `bacon nextest -- --bin NN`; the trailing args are appended to every job.
+# `bacon nextest -- -p day-NN`; the trailing args are appended to every job.
 # Keys while it runs: t = tests, c = clippy, k = check, q = quit.
 
 default_job = "nextest"

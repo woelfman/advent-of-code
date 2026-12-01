@@ -1,0 +1,30 @@
+[package]
+name = "day-03"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+autobenches = false
+
+[dependencies]
+anyhow.workspace = true
+code-timing-macros.workspace = true
+
+[dev-dependencies]
+divan.workspace = true
+
+# bin names are unique across the workspace so they don't collide in target/
+[[bin]]
+name = "day-03-part1"
+path = "src/bin/part1.rs"
+
+[[bin]]
+name = "day-03-part2"
+path = "src/bin/part2.rs"
+
+[[bench]]
+name = "day-03-bench"
+path = "benches/bench.rs"
+harness = false
+
+[lints]
+workspace = true

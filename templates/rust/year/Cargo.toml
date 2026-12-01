@@ -1,21 +1,15 @@
-[package]
-name = "adv-code-__YEAR__"
-version = "0.1.0"
-edition = "2024"
+# Advent of Code __YEAR__: one crate per day (day-NN), created with `just create N`.
+[workspace]
+members = ["day-*"]
+resolver = "3"
 
-[features]
-default = []
-tracing = ["code-timing-macros/tracing", "dep:tracing"]
-
-[dependencies]
-anyhow = "1.0.100"
-code-timing-macros = { version = "0.0.6", features = ["release"] }
-const_format = "0.2.35"
-
-# Additional recommended dependencies
-itertools = "0.14.0"
-regex = "1.12.2"
-tracing = { version = "0.1.43", optional = true }
-
-[dev-dependencies]
+[workspace.dependencies]
+anyhow = "1.0.105"
+code-timing-macros = { version = "0.1.0", features = ["release"] }
 divan = "0.1.21"
+itertools = "0.15.0"
+regex = "1.13.2"
+
+# shared versions for days to opt into with e.g. `itertools.workspace = true`
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"

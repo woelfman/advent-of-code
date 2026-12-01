@@ -5,11 +5,16 @@ Solutions organised by year and language:
 ```
 2025/
   input/          # NN.txt puzzle inputs, shared by every language (gitignored)
-  rust/           # one crate per year: src/bin/NN.rs, benches/NN.rs, justfile
+  rust/           # Cargo workspace, one crate per day:
+    day-07/
+      src/part1.rs        # pub fn process(input: &str) -> Result<String>, plus tests
+      src/part2.rs
+      src/bin/part1.rs    # runs part 1 on ../../input/07.txt
+      benches/bench.rs    # divan
   python/         # ...any other language, each with its own justfile
 templates/<lang>/
   year/           # copied by `just new YEAR LANG` (__YEAR__ is substituted)
-  day/            # used by that language's `just create N` (__YEAR__, __DAY__)
+  day/            # copied by that language's `just create N` (__YEAR__, __DAY__)
 xtask/           # `cargo xtask login|check|input` (used by the justfiles)
 ```
 
@@ -55,10 +60,10 @@ Inside a `YEAR/LANG` directory (Rust shown; Python has the same minus benchmarks
 
 | command | what it does |
 | --- | --- |
-| `just create 8` | scaffold day 8 from the template and fetch its input |
+| `just create 8` | scaffold `day-08/` from the template and fetch its input |
 | `just work 8` | re-run tests on every save (bacon: `t` tests, `c` clippy, `k` check) |
 | `just test 8 [filter]` | run the day's tests |
-| `just run 8` | run against the real input |
+| `just run 8 [part1]` | run both parts (or one) against the real input, release build |
 | `just lint 8` | clippy |
 | `just bench 8 [part1]` | divan benchmark for one day |
 | `just bench-all` | benchmark everything into `benchmarks.txt` |

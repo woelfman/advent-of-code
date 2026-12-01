@@ -1,4 +1,4 @@
-# Rust solutions for 2026. Inputs live in ../input (shared by all languages).
+# Rust solutions for 2026, one crate per day (day-NN/). Inputs live in ../input (shared by all languages).
 
 year := "2026"
 root := justfile_directory() / "../.."
@@ -9,41 +9,46 @@ fill := '-e "s/__' + 'DAY__/$d/g" -e "s/__' + 'YEAR__/' + year + '/g"'
 default:
     @just --list
 
-# scaffold src/bin/NN.rs + benches/NN.rs and fetch the input
+# scaffold day-NN/ from templates/rust/day and fetch the input
 create day:
     #!/usr/bin/env bash
     set -euo pipefail
     d=$(printf '%02d' "$((10#{{day}}))")
-    if [ -e "src/bin/$d.rs" ]; then echo "src/bin/$d.rs already exists"; exit 1; fi
-    mkdir -p src/bin benches
-    sed {{fill}} "{{tmpl}}/day.rs" > "src/bin/$d.rs"
-    sed {{fill}} "{{tmpl}}/bench.rs" > "benches/$d.rs"
-    printf '\n[[bench]]\nname = "%s"\nharness = false\n' "$d" >> Cargo.toml
-    echo "created src/bin/$d.rs and benches/$d.rs"
+    dst="day-$d"
+    if [ -e "$dst" ]; then echo "$dst already exists"; exit 1; fi
+    cp -r "{{tmpl}}" "$dst"
+    find "$dst" -type f -exec sed -i {{fill}} {} +
+    echo "created $dst"
     just get-input "$d"
 
 # download ../input/NN.txt (pass --force to overwrite)
 get-input day *flags:
     just {{root}}/get-input {{year}} {{day}} {{flags}}
 
-# run a day against its real input (release build)
-run day:
-    cargo run --release --bin $(printf '%02d' "$((10#{{day}}))")
+# run a day (both parts, or just part1/part2) against its real input, release build
+run day part="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    d=day-$(printf '%02d' "$((10#{{day}}))")
+    for p in {{ if part == "" { "part1 part2" } else { part } }}; do
+        echo "== $d $p"
+        cargo run -q --release -p "$d" --bin "$d-$p"
+    done
 
 # run a day's tests; optional filter, e.g. `just test 7 part1`
 test day filter="":
-    cargo nextest run --bin $(printf '%02d' "$((10#{{day}}))") {{filter}}
+    cargo nextest run -p day-$(printf '%02d' "$((10#{{day}}))") {{filter}}
 
 lint day:
-    cargo clippy --bin $(printf '%02d' "$((10#{{day}}))")
+    cargo clippy -p day-$(printf '%02d' "$((10#{{day}}))") --all-targets
 
 # re-run a day's tests on every save (bacon; keys: t tests, c clippy, k check)
 work day:
-    bacon nextest -- --bin $(printf '%02d' "$((10#{{day}}))")
+    bacon nextest -- -p day-$(printf '%02d' "$((10#{{day}}))")
 
 # benchmark one day with divan; optional filter: part1 / part2
 bench day filter="":
-    cargo bench --bench $(printf '%02d' "$((10#{{day}}))") -- {{filter}}
+    cargo bench -q -p day-$(printf '%02d' "$((10#{{day}}))") -- {{filter}}
 
 # benchmark every day into benchmarks.txt
 bench-all:
