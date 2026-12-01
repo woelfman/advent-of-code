@@ -48,7 +48,13 @@ test day part="":
     #!/usr/bin/env bash
     DAY={{day}} PART={{part}}
     {{prelude}}
-    cargo nextest run -p "$d" ${p:+part$p::}
+    if [ -z "$p" ]; then
+        cargo nextest run -p "$d"
+    elif [ -f "$d/tests/part$p.rs" ]; then
+        cargo nextest run -p "$d" --test "part$p"
+    else  # in-source unit tests (2025 days)
+        cargo nextest run -p "$d" "part$p::"
+    fi
 
 lint day:
     cargo clippy -p day-$(printf '%02d' "$((10#{{day}}))") --all-targets

@@ -7,12 +7,12 @@ fn main() {
 
 #[divan::bench]
 fn part1(b: divan::Bencher) {
-    let input = input().unwrap();
+    let input = input::read().unwrap();
     b.bench(|| part1::process(divan::black_box(&input)).unwrap());
 }
 
 #[divan::bench]
 fn part2(b: divan::Bencher) {
-    let input = input().unwrap();
+    let input = input::read().unwrap();
     b.bench(|| part2::process(divan::black_box(&input)).unwrap());
 }

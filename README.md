@@ -7,9 +7,13 @@ Solutions organised by year and language:
   input/          # NN.txt puzzle inputs, shared by every language (gitignored)
   rust/           # Cargo workspace, one crate per day:
     day-07/
-      src/part1.rs        # pub fn process(input: &str) -> Result<String>, plus tests
+      src/lib.rs          # just `pub mod` declarations
+      src/input.rs        # input::read() -> ../../input/07.txt
+      src/part1.rs        # pub fn process(input: &str) -> miette::Result<String>
       src/part2.rs
-      src/bin/part1.rs    # runs part 1 on ../../input/07.txt
+      src/bin/part1.rs    # runs part 1 on the real input
+      tests/part1.rs      # integration tests (examples from the puzzle)
+      tests/part2.rs
       benches/bench.rs    # divan
   python/         # ...any other language, each with its own justfile
 templates/<lang>/
