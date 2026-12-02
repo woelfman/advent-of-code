@@ -10,14 +10,17 @@ pub fn parse(input: &str) -> Result<Vec<usize>> {
         .char_indices()
         .filter(|(_, c)| !c.is_whitespace())
         .map(|(i, c)| {
-            COLORS.iter().position(|&k| char::from(k) == c).ok_or_else(|| {
-                miette!(
-                    labels = vec![LabeledSpan::at(i..i + c.len_utf8(), "not a color")],
-                    help = "instructions are one of r, o, y, g, b, v",
-                    "invalid instruction {c:?}",
-                )
-                .with_source_code(input.to_string())
-            })
+            COLORS
+                .iter()
+                .position(|&k| char::from(k) == c)
+                .ok_or_else(|| {
+                    miette!(
+                        labels = vec![LabeledSpan::at(i..i + c.len_utf8(), "not a color")],
+                        help = "instructions are one of r, o, y, g, b, v",
+                        "invalid instruction {c:?}",
+                    )
+                    .with_source_code(input.to_string())
+                })
         })
         .collect()
 }
