@@ -10,6 +10,7 @@ miette.workspace = true
 
 [dev-dependencies]
 divan.workspace = true
+rstest.workspace = true
 
 # bin names are unique across the workspace so they don't collide in target/
 [[bin]]
