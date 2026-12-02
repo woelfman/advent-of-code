@@ -1,11 +1,13 @@
 use day_02::part2::process;
 use miette::Result;
+use rstest::rstest;
 
-const EXAMPLE: &str = "\
-";
-
-#[test]
-fn example() -> Result<()> {
-    assert_eq!("", process(EXAMPLE)?);
+#[rstest]
+#[case::walkthrough("rybryb", "32")]
+#[case::violets("vrvbvg", "33")]
+#[case::groovy("groovyyoyo", "55")]
+#[case::three_rainbows("roygbvroygbvroygbv", "103")]
+fn example(#[case] program: &str, #[case] expected: &str) -> Result<()> {
+    assert_eq!(expected, process(program)?);
     Ok(())
 }
