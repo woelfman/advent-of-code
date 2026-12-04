@@ -1,9 +1,11 @@
 use crate::program::{COLORS, parse};
 use miette::Result;
+use tracing::instrument;
 
 /// Total distance when the program is rearranged so every step takes the
 /// longest move still available: the current color (a full lap) first, then
 /// the color just behind it, and so on.
+#[instrument(skip_all, ret, err)]
 pub fn process(input: &str) -> Result<String> {
     let mut left = [0usize; COLORS.len()];
     let program = parse(input)?;

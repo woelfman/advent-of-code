@@ -24,13 +24,13 @@ const EXAMPLE: &str = "\
 43
 76";
 
-#[test]
+#[test_log::test]
 fn example() -> Result<()> {
     assert_eq!("186276", process(EXAMPLE)?);
     Ok(())
 }
 
-#[test]
+#[test_log::test]
 fn bad_line_is_labelled() {
     let err = process("12\n 4x5\n7\n").unwrap_err();
     let label = err.labels().expect("labelled").next().unwrap();

@@ -7,6 +7,7 @@ use rstest::rstest;
 #[case::violets("vrvbvg", "33")]
 #[case::groovy("groovyyoyo", "55")]
 #[case::three_rainbows("roygbvroygbvroygbv", "103")]
+#[test_log::test]
 fn example(#[case] program: &str, #[case] expected: &str) -> Result<()> {
     assert_eq!(expected, process(program)?);
     Ok(())

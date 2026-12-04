@@ -1,7 +1,10 @@
-use day_02::{input, part2::process};
+use day_02::part2::process;
 use miette::Context;
 
+mod input;
+
 fn main() -> miette::Result<()> {
+    input::init_tracing();
     let input = input::read()?;
     let result = process(&input).wrap_err("day 02 part 2")?;
     println!("{result}");

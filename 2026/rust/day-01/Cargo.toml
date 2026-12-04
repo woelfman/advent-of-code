@@ -5,20 +5,32 @@ edition = "2024"
 autobins = false
 autobenches = false
 
+[features]
+# the binaries' log output; library users can opt out with default-features = false
+default = ["cli"]
+cli = ["dep:tracing-subscriber"]
+
 [dependencies]
+itertools.workspace = true
 miette.workspace = true
+tracing.workspace = true
+tracing-subscriber = { workspace = true, optional = true }
 
 [dev-dependencies]
 divan.workspace = true
+test-log.workspace = true
+tracing-subscriber.workspace = true
 
 # bin names are unique across the workspace so they don't collide in target/
 [[bin]]
 name = "day-01-part1"
 path = "src/bin/part1.rs"
+required-features = ["cli"]
 
 [[bin]]
 name = "day-01-part2"
 path = "src/bin/part2.rs"
+required-features = ["cli"]
 
 [[bench]]
 name = "day-01-bench"

@@ -1,10 +1,12 @@
 use miette::{LabeledSpan, Result, miette};
+use tracing::instrument;
 
 /// Waypoint colors in the order they repeat along the path.
 pub const COLORS: &[u8; 6] = b"roygbv";
 
 /// The program as color indices into [`COLORS`]. Whitespace is ignored; any
 /// other unknown character is reported with a pointer into the input.
+#[instrument(level = "debug", skip_all, fields(bytes = input.len()))]
 pub fn parse(input: &str) -> Result<Vec<usize>> {
     input
         .char_indices()

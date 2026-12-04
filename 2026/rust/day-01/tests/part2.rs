@@ -24,7 +24,7 @@ const EXAMPLE: &str = "\
 43
 76";
 
-#[test]
+#[test_log::test]
 fn example() -> Result<()> {
     assert_eq!("193050", process(EXAMPLE)?);
     Ok(())

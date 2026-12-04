@@ -1,5 +1,8 @@
 //! `just bench 01 [part1|part2]`
-use day_01::*;
+use day_01::{part1, part2};
+
+#[path = "../src/bin/input.rs"]
+mod input;
 
 fn main() {
     divan::main();
