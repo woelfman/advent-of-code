@@ -9,6 +9,8 @@ divan = "0.1.21"
 glam = "0.34.3"
 itertools = "0.15.0"
 miette = { version = "7.6.0", features = ["fancy"] }
+num-rational = { version = "0.4.2", default-features = false, features = ["std"] }
+num-traits = "0.2.19"
 pathfinding = "4.17.0"
 rayon = "1.12.0"
 regex = "1.13.2"
