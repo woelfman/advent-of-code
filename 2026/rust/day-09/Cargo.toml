@@ -1,0 +1,41 @@
+[package]
+name = "day-09"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+autobenches = false
+
+[features]
+# the binaries' log output; library users can opt out with default-features = false
+default = ["cli"]
+cli = ["dep:tracing-subscriber"]
+
+[dependencies]
+miette.workspace = true
+tracing.workspace = true
+tracing-subscriber = { workspace = true, optional = true }
+
+[dev-dependencies]
+divan.workspace = true
+rstest.workspace = true
+test-log.workspace = true
+tracing-subscriber.workspace = true
+
+# bin names are unique across the workspace so they don't collide in target/
+[[bin]]
+name = "day-09-part1"
+path = "src/bin/part1.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "day-09-part2"
+path = "src/bin/part2.rs"
+required-features = ["cli"]
+
+[[bench]]
+name = "day-09-bench"
+path = "benches/bench.rs"
+harness = false
+
+[lints]
+workspace = true
