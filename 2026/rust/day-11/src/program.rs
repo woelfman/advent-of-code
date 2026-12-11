@@ -1,7 +1,7 @@
 //! The warehouse logistics software: single-accumulator instructions, each optionally guarded.
 
 use miette::{Result, miette};
-use winnow::ascii::{dec_int, line_ending, multispace0, space1};
+use winnow::ascii::{dec_int, line_ending, multispace0, space0, space1};
 use winnow::combinator::{alt, eof, opt, preceded, separated, terminated};
 use winnow::prelude::*;
 
@@ -48,24 +48,25 @@ impl Instruction {
     }
 }
 
-/// Stand-in for ±infinity in [`Program::preimage`]: far beyond any shift 1000s of i64 steps can
-/// make, and anything past [`FAR`] is still treated as unbounded.
-const INF: i128 = 1 << 120;
-const FAR: i128 = 1 << 100;
+/// Bounds of the accumulator. [`Program::run`] errors outside them, so [`Program::preimage`]
+/// clips every pulled-back set to them; that drops both out-of-range starting values and
+/// paths that would overflow partway through.
+const MIN: i128 = i64::MIN as i128;
+const MAX: i128 = i64::MAX as i128;
 
 impl Instruction {
-    /// Inputs this instruction sends into `set` (sorted disjoint inclusive ranges).
+    /// In-range inputs this instruction sends into `set` (sorted disjoint inclusive ranges).
     fn preimage(self, set: &[(i128, i128)]) -> Vec<(i128, i128)> {
         // inputs where the op runs, and where it doesn't
         let (ran, skipped) = match self.cond {
-            None => ((-INF, INF), None),
+            None => ((MIN, MAX), None),
             Some(Cond::Less(y)) => {
                 let y = i128::from(y);
-                ((-INF, y - 1), Some((y, INF)))
+                ((MIN, y - 1), Some((y, MAX)))
             }
             Some(Cond::Greater(y)) => {
                 let y = i128::from(y);
-                ((y + 1, INF), Some((-INF, y)))
+                ((y + 1, MAX), Some((MIN, y)))
             }
         };
         let mut out = Vec::with_capacity(set.len() * 2);
@@ -106,25 +107,25 @@ pub struct Program(pub Vec<Instruction>);
 
 impl Program {
     pub fn parse(input: &str) -> Result<Self> {
-        terminated(separated(0.., instruction, line_ending), (multispace0, eof))
-            .map(Program)
-            .parse(input.trim_start())
-            .map_err(|e| miette!("bad program:\n{e}"))
+        terminated(
+            separated(0.., instruction, (space0, line_ending)),
+            (multispace0, eof),
+        )
+        .map(Program)
+        .parse(input.trim_start())
+        .map_err(|e| miette!("bad program:\n{e}"))
     }
 
     /// Every starting accumulator that [`run`](Self::run) maps to `target`, as sorted, disjoint,
-    /// non-adjacent inclusive ranges. Errors if the set is unbounded.
-    pub fn preimage(&self, target: i64) -> Result<Vec<(i128, i128)>> {
+    /// non-adjacent inclusive ranges. Always finite: each step has at most two preimages per value.
+    pub fn preimage(&self, target: i64) -> Vec<(i128, i128)> {
         let t = i128::from(target);
         let mut set = vec![(t, t)];
         for ins in self.0.iter().rev() {
             set = ins.preimage(&set);
             tracing::trace!(ranges = set.len(), ?ins, "pulled back");
         }
-        if set.iter().any(|&(lo, hi)| lo <= -FAR || hi >= FAR) {
-            return Err(miette!("infinitely many inputs reach {target}"));
-        }
-        Ok(set)
+        set
     }
 
     /// Run every instruction top to bottom starting from `acc`.

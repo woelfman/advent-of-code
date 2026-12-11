@@ -25,6 +25,14 @@ acc = acc + -359
 #[case::two_ways("acc = 4053 - acc if acc > 2026\n", "2")]
 #[case::unreachable("acc = 0 - acc if acc > 0\n", "0")]
 #[case::empty("", "1")]
+#[case::start_below_i64(
+    "acc = acc + 9223372036854775807\nacc = acc + 9223372036854775807\n",
+    "0"
+)]
+#[case::overflows_midway(
+    "acc = acc + 9223372036854775807\nacc = acc + -9223372036854775808\n",
+    "0"
+)]
 #[test_log::test]
 fn example(#[case] input: &str, #[case] expected: &str) -> Result<()> {
     assert_eq!(expected, process(input)?);

@@ -21,6 +21,7 @@ acc = acc + -359
 // #[test_log::test] must stay after the cases or rstest drops all but the first
 #[rstest]
 #[case::example(EXAMPLE, "3545")]
+#[case::trailing_space("acc = acc + 1 \t\nacc = acc + 2 \n", "2029")]
 #[case::add("acc = acc + -3\n", "2023")]
 #[case::guard_skips("acc = 1 - acc if acc < 2026\n", "2026")]
 #[case::guard_runs("acc = 1 - acc if acc > 2025\n", "-2025")]
