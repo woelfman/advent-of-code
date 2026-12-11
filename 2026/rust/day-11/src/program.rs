@@ -1,4 +1,7 @@
 //! The warehouse logistics software: single-accumulator instructions, each optionally guarded.
+//!
+//! The puzzle's integers are unbounded. Everything here is `i128` with checked arithmetic, which
+//! is exact unless a value passes ±1.7e38 (and then errors rather than answering wrong).
 
 use miette::{Result, miette};
 use winnow::ascii::{dec_int, line_ending, multispace0, space0, space1};
@@ -8,21 +11,21 @@ use winnow::prelude::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Op {
     /// `acc = acc + X`
-    Add(i64),
+    Add(i128),
     /// `acc = X - acc`
-    SubFrom(i64),
+    SubFrom(i128),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cond {
     /// `if acc < Y`
-    Less(i64),
+    Less(i128),
     /// `if acc > Y`
-    Greater(i64),
+    Greater(i128),
 }
 
 impl Cond {
-    fn holds(self, acc: i64) -> bool {
+    fn holds(self, acc: i128) -> bool {
         match self {
             Cond::Less(y) => acc < y,
             Cond::Greater(y) => acc > y,
@@ -37,7 +40,7 @@ pub struct Instruction {
 }
 
 impl Instruction {
-    fn apply(self, acc: i64) -> Option<i64> {
+    fn apply(self, acc: i128) -> Option<i128> {
         if self.cond.is_some_and(|c| !c.holds(acc)) {
             return Some(acc);
         }
@@ -48,39 +51,40 @@ impl Instruction {
     }
 }
 
-/// Bounds of the accumulator. [`Program::run`] errors outside them, so [`Program::preimage`]
-/// clips every pulled-back set to them; that drops both out-of-range starting values and
-/// paths that would overflow partway through.
-const MIN: i128 = i64::MIN as i128;
-const MAX: i128 = i64::MAX as i128;
+/// Open ends of a guard's half-lines. Sets only ever get intersected with these, so the
+/// bounds never reach the arithmetic in [`Instruction::preimage`].
+const MIN: i128 = i128::MIN;
+const MAX: i128 = i128::MAX;
 
 impl Instruction {
-    /// In-range inputs this instruction sends into `set` (sorted disjoint inclusive ranges).
-    fn preimage(self, set: &[(i128, i128)]) -> Vec<(i128, i128)> {
+    /// Inputs this instruction sends into `set` (sorted disjoint inclusive ranges), or `None`
+    /// on overflow.
+    fn preimage(self, set: &[(i128, i128)]) -> Option<Vec<(i128, i128)>> {
         // inputs where the op runs, and where it doesn't
         let (ran, skipped) = match self.cond {
             None => ((MIN, MAX), None),
-            Some(Cond::Less(y)) => {
-                let y = i128::from(y);
-                ((MIN, y - 1), Some((y, MAX)))
-            }
-            Some(Cond::Greater(y)) => {
-                let y = i128::from(y);
-                ((y + 1, MAX), Some((MIN, y)))
-            }
+            // y ± 1 overflows only when the guard can never hold: then nothing runs
+            Some(Cond::Less(y)) => match y.checked_sub(1) {
+                Some(below) => ((MIN, below), Some((y, MAX))),
+                None => ((MAX, MIN), Some((MIN, MAX))),
+            },
+            Some(Cond::Greater(y)) => match y.checked_add(1) {
+                Some(above) => ((above, MAX), Some((MIN, y))),
+                None => ((MAX, MIN), Some((MIN, MAX))),
+            },
         };
         let mut out = Vec::with_capacity(set.len() * 2);
         for &(lo, hi) in set {
             let undone = match self.op {
-                Op::Add(x) => (lo - i128::from(x), hi - i128::from(x)),
-                Op::SubFrom(x) => (i128::from(x) - hi, i128::from(x) - lo),
+                Op::Add(x) => (lo.checked_sub(x)?, hi.checked_sub(x)?),
+                Op::SubFrom(x) => (x.checked_sub(hi)?, x.checked_sub(lo)?),
             };
             out.extend(intersect(undone, ran));
             if let Some(skipped) = skipped {
                 out.extend(intersect((lo, hi), skipped));
             }
         }
-        merge(out)
+        Some(merge(out))
     }
 }
 
@@ -95,7 +99,7 @@ fn merge(mut v: Vec<(i128, i128)>) -> Vec<(i128, i128)> {
     let mut out: Vec<(i128, i128)> = Vec::with_capacity(v.len());
     for (lo, hi) in v {
         match out.last_mut() {
-            Some(last) if lo <= last.1 + 1 => last.1 = last.1.max(hi),
+            Some(last) if lo <= last.1.saturating_add(1) => last.1 = last.1.max(hi),
             _ => out.push((lo, hi)),
         }
     }
@@ -117,19 +121,21 @@ impl Program {
     }
 
     /// Every starting accumulator that [`run`](Self::run) maps to `target`, as sorted, disjoint,
-    /// non-adjacent inclusive ranges. Always finite: each step has at most two preimages per value.
-    pub fn preimage(&self, target: i64) -> Vec<(i128, i128)> {
-        let t = i128::from(target);
-        let mut set = vec![(t, t)];
+    /// non-adjacent inclusive ranges. Always finite: each step has at most two preimages per
+    /// value. Errors if a value leaves the `i128` range.
+    pub fn preimage(&self, target: i128) -> Result<Vec<(i128, i128)>> {
+        let mut set = vec![(target, target)];
         for ins in self.0.iter().rev() {
-            set = ins.preimage(&set);
+            set = ins
+                .preimage(&set)
+                .ok_or_else(|| miette!("i128 overflow pulling back through {ins:?}"))?;
             tracing::trace!(ranges = set.len(), ?ins, "pulled back");
         }
-        set
+        Ok(set)
     }
 
     /// Run every instruction top to bottom starting from `acc`.
-    pub fn run(&self, acc: i64) -> Result<i64> {
+    pub fn run(&self, acc: i128) -> Result<i128> {
         self.0.iter().try_fold(acc, |acc, ins| {
             ins.apply(acc)
                 .ok_or_else(|| miette!("accumulator overflow at {ins:?} with acc = {acc}"))

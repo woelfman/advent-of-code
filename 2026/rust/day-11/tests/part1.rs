@@ -22,6 +22,10 @@ acc = acc + -359
 #[rstest]
 #[case::example(EXAMPLE, "3545")]
 #[case::trailing_space("acc = acc + 1 \t\nacc = acc + 2 \n", "2029")]
+#[case::beyond_i64(
+    "acc = acc + 9223372036854775807\nacc = acc + 9223372036854775807\n",
+    "18446744073709553640"
+)]
 #[case::add("acc = acc + -3\n", "2023")]
 #[case::guard_skips("acc = 1 - acc if acc < 2026\n", "2026")]
 #[case::guard_runs("acc = 1 - acc if acc > 2025\n", "-2025")]
@@ -35,7 +39,7 @@ fn example(#[case] input: &str, #[case] expected: &str) -> Result<()> {
 #[case::bad_op("acc = acc * 2\n")]
 #[case::bad_cond("acc = acc + 1 if acc == 3\n")]
 #[case::trailing_junk("acc = acc + 1 junk\n")]
-#[case::overflow("acc = acc + 9223372036854775807\n")]
+#[case::i128_overflow("acc = acc + 170141183460469231731687303715884105727\n")]
 #[test_log::test]
 fn rejects(#[case] input: &str) {
     assert!(process(input).is_err());
