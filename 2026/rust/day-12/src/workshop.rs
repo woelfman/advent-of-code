@@ -15,7 +15,7 @@ use miette::{Result, ensure, miette};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use winnow::ascii::{line_ending, multispace0, multispace1, space0, space1};
-use winnow::combinator::{delimited, eof, separated, terminated};
+use winnow::combinator::{delimited, eof, preceded, separated, terminated};
 use winnow::prelude::*;
 use winnow::token::{any, take_while};
 
@@ -339,7 +339,8 @@ fn check_walls(name: char, maze: &[Vec<bool>]) -> Result<()> {
         let open: Vec<usize> = (0..n).filter(|&i| wall[i]).collect();
         ensure!(
             open == [n / 2],
-            "room {name:?}: wall {side} must have one opening in the middle, has {open:?}"
+            "room {name:?}: {} wall must have one opening in the middle, has {open:?}",
+            ["left", "top", "right", "bottom"][side]
         );
     }
     Ok(())
@@ -347,8 +348,15 @@ fn check_walls(name: char, maze: &[Vec<bool>]) -> Result<()> {
 
 /// `Room "X":`, its recursive diagram, then its mundane diagram.
 fn room<'a>(input: &mut &'a str) -> ModalResult<(char, Vec<&'a str>, Vec<&'a str>)> {
-    let name = delimited(("Room", space1, "\""), any, ("\":", space0)).parse_next(input)?;
-    let recursive = delimited(multispace1, grid, multispace1).parse_next(input)?;
+    let name = delimited(
+        ("Room", space1, "\""),
+        any.verify(|c: &char| !c.is_whitespace() && *c != '"'),
+        ("\":", space0),
+    )
+    .parse_next(input)?;
+    let recursive = preceded(multispace1, grid).parse_next(input)?;
+    // a blank line, so a missing one isn't read as one tall grid
+    (line_ending, space0, line_ending, multispace0).parse_next(input)?;
     let mundane = grid.parse_next(input)?;
     Ok((name, recursive, mundane))
 }

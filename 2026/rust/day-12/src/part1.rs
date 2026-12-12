@@ -13,7 +13,8 @@ pub const EXPANSIONS: usize = 8;
 pub fn process(input: &str) -> Result<String> {
     let crossing = Schematic::parse(input)?.crossing(WORKSHOP, EXPANSIONS)?;
     if !crossing.exact {
-        tracing::warn!("off-middle doors are usable: the answer is an upper bound");
+        // on stderr, not tracing: logging is off by default and this must not be missed
+        eprintln!("warning: off-middle doors are usable, so the answer may be too large");
     }
     crossing
         .steps

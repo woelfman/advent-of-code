@@ -67,6 +67,8 @@ Room \"2\":
 
 // one #[case] per example; add more as the puzzle gives them.
 // #[test_log::test] must stay after the cases or rstest drops all but the first
+// the puzzle's answer. The example fails the exactness check (see example_small), but the
+// middle-door answer still matches it.
 #[rstest]
 #[case::example(EXAMPLE, "19472200")]
 #[test_log::test]
@@ -132,6 +134,8 @@ pub fn brute_crossing(map: &[Vec<bool>]) -> Option<u64> {
 #[case::off_center_door("Room \"T\":\n\nT\n\n##.\n...\n#.#\n")]
 #[case::two_doors("Room \"T\":\n\nT\n\n#..\n...\n#.#\n")]
 #[case::not_square("Room \"T\":\n\nT\n\n#.#\n...\n")]
+#[case::blank_name("Room \" \":\n\nT\n\n#.#\n...\n#.#\n")]
+#[case::no_blank_line("Room \"T\":\n\nT\n#.#\n...\n#.#\n")]
 #[test_log::test]
 fn rejects(#[case] input: &str) {
     assert!(process(input).is_err());
